@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload and share files — DropCode</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#3525CD',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4F46E5',
+        'light-on-primary-container': '#DAD7FF',
+        'light-primary-tint': '#EEF0FF',
+        'light-on-primary-tint': '#1D00A5',
+        'light-secondary': '#0051D5',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#316BF3',
+        'light-on-secondary-container': '#FEFCFF',
+        'light-tertiary': '#5C00CA',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7531E6',
+        'light-on-tertiary-container': '#E4D4FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FC',
+        'light-on-background': '#1B1B24',
+        'light-surface': '#F8F9FC',
+        'light-surface-dim': '#E4E1EE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F9',
+        'light-surface-container': '#ECEEF5',
+        'light-surface-container-high': '#E4E6F0',
+        'light-surface-container-highest': '#DADCE8',
+        'light-on-surface': '#1B1B24',
+        'light-on-surface-variant': '#464555',
+        'light-outline': '#777587',
+        'light-outline-variant': '#D5D7E4',
+        'light-inverse-surface': '#1B1B24',
+        'light-inverse-on-surface': '#F3EFFC',
+        'light-inverse-primary': '#C3C0FF',
+        'dark-primary': '#C3C0FF',
+        'dark-on-primary': '#1D00A5',
+        'dark-primary-container': '#4F46E5',
+        'dark-on-primary-container': '#DAD7FF',
+        'dark-primary-tint': '#1E1B4B',
+        'dark-on-primary-tint': '#E2DFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#002A78',
+        'dark-secondary-container': '#0053DB',
+        'dark-on-secondary-container': '#CDD7FF',
+        'dark-tertiary': '#D2BBFF',
+        'dark-on-tertiary': '#3F008E',
+        'dark-tertiary-container': '#7531E6',
+        'dark-on-tertiary-container': '#E4D4FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#13121B',
+        'dark-on-background': '#E4E1EE',
+        'dark-surface': '#13121B',
+        'dark-surface-dim': '#13121B',
+        'dark-surface-bright': '#2A2933',
+        'dark-surface-container-lowest': '#0E0D16',
+        'dark-surface-container-low': '#1B1B24',
+        'dark-surface-container': '#1F1F28',
+        'dark-surface-container-high': '#2A2933',
+        'dark-surface-container-highest': '#35343E',
+        'dark-on-surface': '#E4E1EE',
+        'dark-on-surface-variant': '#C7C4D8',
+        'dark-outline': '#918FA1',
+        'dark-outline-variant': '#464555',
+        'dark-inverse-surface': '#E4E1EE',
+        'dark-inverse-on-surface': '#302F39',
+        'dark-inverse-primary': '#4D44E3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest/90 backdrop-blur-md border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../landing/Landing.html" class="flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+            <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">folder_shared</span>
+            </div>
+            <span class="font-headline text-headline-sm text-light-on-surface tracking-tight">DropCode</span>
+          </a>
+
+          <nav aria-label="App navigation" class="hidden md:flex items-center gap-gutter-xs">
+            <a href="../dashboard/Dashboard.html" class="inline-flex items-center min-h-[44px] px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Dashboard</a>
+            <a href="Upload.html" aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md py-gutter-sm rounded-md bg-light-primary-tint text-light-on-primary-tint font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Upload</a>
+            <a href="../receiver/Receiver.html" class="inline-flex items-center min-h-[44px] px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Receive</a>
+            <a href="../settings/Settings.html" class="inline-flex items-center min-h-[44px] px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Settings</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm flex items-center justify-center">AR</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface">Alex Rivera</span>
+            <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+          <button type="button" id="mobile-menu-toggle" aria-label="Open menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" hidden aria-label="Mobile navigation" class="md:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+        <a href="../dashboard/Dashboard.html" class="min-h-[44px] flex items-center px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">Dashboard</a>
+        <a href="Upload.html" aria-current="page" class="min-h-[44px] flex items-center px-gutter-md py-gutter-sm rounded-md bg-light-primary-tint text-light-on-primary-tint font-label text-label-lg">Upload</a>
+        <a href="../receiver/Receiver.html" class="min-h-[44px] flex items-center px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">Receive</a>
+        <a href="../settings/Settings.html" class="min-h-[44px] flex items-center px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">Settings</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Upload and share files</h1>
+          <p class="font-body text-body-md leading-normal text-light-on-surface-variant" data-design-text-token="body-md">Add photos, videos, documents, or application builds, then pick your storage provider.</p>
+        </div>
+        <button type="button" id="simulate-error-btn" class="self-start sm:self-auto inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">error_outline</span>
+          <span>Test validation alert</span>
+        </button>
+      </div>
+
+      <!-- Validation Banner (Hidden by default) -->
+      <div id="validation-banner" hidden role="alert" class="rounded-lg bg-light-error-container border border-light-error/30 p-gutter-md flex items-start justify-between gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-on-error-container text-title-md mt-0.5" aria-hidden="true">warning</span>
+          <div>
+            <p class="font-label text-label-lg text-light-on-error-container">Unsupported file or storage error</p>
+            <p class="font-body text-body-sm text-light-on-error-container">“legacy-installer.bat” is blocked by security policy. Remove it or choose files under 10 GB.</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;validation-banner&#39;).hidden = true" aria-label="Dismiss alert" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-light-on-error-container hover:bg-light-error/10 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Step 1: Dropzone & File Queue -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">1. Select files</h2>
+          <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">4 files · 184.6 MB total</span>
+        </div>
+
+        <div id="upload-dropzone" class="border-2 border-dashed border-light-outline-variant rounded-lg bg-light-surface-container-low p-gutter-xl text-center transition-colors duration-200 hover:border-light-primary hover:bg-light-primary-tint/30 cursor-pointer">
+          <div class="w-12 h-12 mx-auto mb-gutter-sm rounded-full bg-light-primary-tint text-light-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">cloud_upload</span>
+          </div>
+          <p class="font-title text-title-md text-light-on-surface mb-gutter-xs">Drag and drop files here</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant mb-gutter-md">Supports photos, videos, PDFs, ZIPs, and app installers (.dmg, .apk, .ipa)</p>
+          <input id="file-picker" type="file" multiple class="hidden">
+          <button type="button" onclick="document.getElementById(&#39;file-picker&#39;).click()" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">folder_open</span>
+            <span>Browse files</span>
+          </button>
+        </div>
+
+        <!-- File List -->
+        <ul id="file-list" class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-lg overflow-hidden">
+          <li class="p-gutter-md bg-light-surface-container-lowest flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-md bg-light-primary-tint text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">deployed_code</span>
+              </div>
+              <div class="min-w-0">
+                <p class="font-body text-body-md text-light-on-surface font-semibold truncate">DropCode-macOS-2.1.dmg</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Application · 142.0 MB</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                <span>Ready</span>
+              </span>
+              <button type="button" aria-label="Remove DropCode-macOS-2.1.dmg" onclick="this.closest(&#39;li&#39;).remove()" class="w-11 h-11 rounded-md text-light-on-surface-variant hover:bg-light-surface-container flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </li>
+
+          <li class="p-gutter-md bg-light-surface-container-lowest flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-md bg-light-primary-tint text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+              </div>
+              <div class="min-w-0">
+                <p class="font-body text-body-md text-light-on-surface font-semibold truncate">Product_Walkthrough.mp4</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Video · 34.8 MB</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                <span>Ready</span>
+              </span>
+              <button type="button" aria-label="Remove Product_Walkthrough.mp4" onclick="this.closest(&#39;li&#39;).remove()" class="w-11 h-11 rounded-md text-light-on-surface-variant hover:bg-light-surface-container flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </li>
+
+          <li class="p-gutter-md bg-light-surface-container-lowest flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-md bg-light-primary-tint text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">image</span>
+              </div>
+              <div class="min-w-0">
+                <p class="font-body text-body-md text-light-on-surface font-semibold truncate">Hero_Keynote_Still.png</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Photo · 5.4 MB</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                <span>Ready</span>
+              </span>
+              <button type="button" aria-label="Remove Hero_Keynote_Still.png" onclick="this.closest(&#39;li&#39;).remove()" class="w-11 h-11 rounded-md text-light-on-surface-variant hover:bg-light-surface-container flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </li>
+
+          <li class="p-gutter-md bg-light-surface-container-lowest flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-10 h-10 rounded-md bg-light-primary-tint text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+              </div>
+              <div class="min-w-0">
+                <p class="font-body text-body-md text-light-on-surface font-semibold truncate">Release_Notes_v2.1.pdf</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Document · 2.4 MB</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                <span>Ready</span>
+              </span>
+              <button type="button" aria-label="Remove Release_Notes_v2.1.pdf" onclick="this.closest(&#39;li&#39;).remove()" class="w-11 h-11 rounded-md text-light-on-surface-variant hover:bg-light-surface-container flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Step 2: Storage Selection -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">2. Choose storage provider</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+          <button type="button" data-storage="r2" class="storage-card text-left bg-light-primary-tint/50 border-2 border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <div class="flex items-start justify-between gap-gutter-sm w-full">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-10 h-10 rounded-md bg-light-surface-container-lowest text-light-primary flex items-center justify-center border border-light-outline-variant">
+                  <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">dns</span>
+                </div>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Cloudflare R2</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">dropcode-prod-eu</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-light-primary text-headline-sm check-icon" aria-hidden="true">check_circle</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Zero-egress edge storage. Ideal for large builds and high-traffic links.</p>
+          </button>
+
+          <button type="button" data-storage="drive" class="storage-card text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-light-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <div class="flex items-start justify-between gap-gutter-sm w-full">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-primary flex items-center justify-center border border-light-outline-variant">
+                  <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add_to_drive</span>
+                </div>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Google Drive</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">alex.rivera@studio.io</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-light-outline-variant text-headline-sm check-icon" aria-hidden="true">radio_button_unchecked</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Saves directly to /DropCode Transfers in your Google Workspace.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 3: Optional Settings & Submit -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">3. Transfer options</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Expiration time</span>
+            <select class="w-full min-h-[44px] px-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <option>24 hours</option>
+              <option selected>7 days</option>
+              <option>30 days</option>
+              <option>Never expire</option>
+            </select>
+          </label>
+
+          <label class="flex items-center justify-between gap-gutter-md min-h-[44px] p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+            <div>
+              <span class="block font-label text-label-md text-light-on-surface">Email verification</span>
+              <span class="block font-body text-body-sm text-light-on-surface-variant">Verify recipient email</span>
+            </div>
+            <input type="checkbox" class="w-5 h-5 rounded text-light-primary border-light-outline focus:ring-light-primary">
+          </label>
+
+          <label class="flex items-center justify-between gap-gutter-md min-h-[44px] p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low cursor-pointer">
+            <div>
+              <span class="block font-label text-label-md text-light-on-surface">Multiple downloads</span>
+              <span class="block font-body text-body-sm text-light-on-surface-variant">Allow unlimited fetches</span>
+            </div>
+            <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary border-light-outline focus:ring-light-primary">
+          </label>
+        </div>
+
+        <!-- Upload Progress Bar (Shown during upload) -->
+        <div id="upload-progress-box" hidden class="p-gutter-md rounded-lg bg-light-primary-tint/40 border border-light-primary/30 flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-surface">Uploading 4 files to Cloudflare R2…</span>
+            <span id="progress-pct" class="font-mono text-mono-sm text-light-primary tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+            <div id="progress-bar" class="h-full bg-light-primary rounded-full transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <div id="upload-complete-link" hidden class="pt-gutter-xs flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-success">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+              <span>Upload complete!</span>
+            </span>
+            <a href="../share-success/ShareSuccess.html" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-xs font-label text-label-md text-light-primary hover:underline rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span>View access code</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+          <a href="../dashboard/Dashboard.html" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[44px] rounded-md text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Cancel</a>
+          <button type="button" id="start-upload-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[48px] rounded-md bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-primary-container transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">pin</span>
+            <span data-design-text-token="label-lg">Upload and generate code</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-toggle');
+    const mobileNav = document.getElementById('mobile-nav');
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileNav.hidden;
+      mobileNav.hidden = !isHidden;
+      menuBtn.setAttribute('aria-expanded', String(isHidden));
+    });
+
+    document.getElementById('simulate-error-btn').addEventListener('click', () => {
+      document.getElementById('validation-banner').hidden = false;
+    });
+
+    document.querySelectorAll('.storage-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.storage-card').forEach(c => {
+          c.className = 'storage-card text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-light-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+          c.querySelector('.check-icon').textContent = 'radio_button_unchecked';
+          c.querySelector('.check-icon').className = 'material-symbols-outlined text-light-outline-variant text-headline-sm check-icon';
+        });
+        card.className = 'storage-card text-left bg-light-primary-tint/50 border-2 border-light-primary rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+        card.querySelector('.check-icon').textContent = 'check_circle';
+        card.querySelector('.check-icon').className = 'material-symbols-outlined text-light-primary text-headline-sm check-icon';
+      });
+    });
+
+    document.getElementById('start-upload-btn').addEventListener('click', () => {
+      const box = document.getElementById('upload-progress-box');
+      const bar = document.getElementById('progress-bar');
+      const pct = document.getElementById('progress-pct');
+      box.hidden = false;
+      let val = 15;
+      const timer = setInterval(() => {
+        val += 25;
+        if (val >= 100) {
+          val = 100;
+          clearInterval(timer);
+          const link = document.getElementById('upload-complete-link');
+          if (link) link.hidden = false;
+        }
+        bar.style.width = val + '%';
+        pct.textContent = val + '%';
+      }, 220);
+    });
+  </script>
+
+
+</body></html>
