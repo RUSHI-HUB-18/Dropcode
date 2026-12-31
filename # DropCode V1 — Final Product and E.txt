@@ -1,0 +1,913 @@
+# DropCode V1 — Final Product and Engineering Plan
+
+## 1. Confirmed product decisions
+
+### Storage
+
+- **Cloudflare R2:** One DropCode-owned Cloudflare account and private bucket shared by the service.
+- **Google Drive:** Each sender connects their own Google Drive account.
+- Sender must manually select either:
+  - Google Drive
+  - Cloudflare R2
+- DropCode never automatically changes the selected provider.
+- Receivers never access provider links directly. All downloads pass through the DropCode backend.
+
+### Transfer limits
+
+- Maximum total transfer size: **5 GB**
+- No limit on the number of files in a transfer.
+- Individual files can be any size as long as the total transfer remains within 5 GB.
+- Maximum file size should also be validated against the 5 GB transfer limit.
+- Default transfer expiry: **24 hours after upload completion**
+- Only one expiry option is available in V1: 24 hours.
+- Optional PIN protection:
+  - Disabled by default
+  - Sender can enable it
+  - PIN is securely hashed
+
+### Receiver limits
+
+The sender chooses the maximum number of receiver sessions:
+
+- 1–5 receiver sessions, or
+- **No limit**
+
+If the sender chooses two receiver sessions:
+
+- Two receivers can successfully receive the transfer.
+- After the second completed receiver session, the transfer closes automatically.
+- If only one receiver has completed the transfer, one receiver slot remains available.
+- The transfer still expires automatically after 24 hours.
+
+`No limit` means receivers can access the transfer until the 24-hour expiry or until the sender revokes it.
+
+### Receiver session definition
+
+A receiver session represents one person successfully receiving the complete transfer.
+
+A session is counted only when:
+
+- The receiver completes **Download all**, or
+- The receiver downloads every file individually.
+
+Interrupted or failed downloads do not consume a receiver slot.
+
+For V1, the receiver page should prioritize **Download all**. The backend must stream the package without loading the complete 5 GB transfer into RAM.
+
+---
+
+# 2. Final user experience
+
+## Landing page
+
+Main actions:
+
+- Upload files
+- Enter access code
+
+The landing page should explain:
+
+> Share files securely with a private access code.
+
+Include:
+
+- Google sign-in button
+- Product explanation
+- Storage provider overview
+- Simple upload and receive cards
+- Responsive mobile layout
+
+A sender must authenticate with Google before creating a transfer.
+
+---
+
+## Authentication
+
+Google login and Google Drive connection must be separate.
+
+### Google login
+
+Used only to authenticate the DropCode user.
+
+### Google Drive connection
+
+A separate settings flow requests the `drive.file` scope.
+
+Users can:
+
+- Sign in to DropCode without connecting Drive
+- Connect Drive later
+- Reconnect Drive if permission is revoked
+- Disconnect Drive
+
+DropCode must not request unrestricted Drive access.
+
+---
+
+## Sender dashboard
+
+Display:
+
+- Total transfers
+- Active transfers
+- Expired transfers
+- Total files shared
+- Current storage usage
+- Connected storage providers
+
+### Transfer history
+
+Each transfer displays:
+
+- Transfer name
+- Access code
+- Storage provider
+- File count
+- Total size
+- Created time
+- Expiry time
+- Receiver limit
+- Receivers completed
+- Status
+- PIN enabled or disabled
+- Revoke action
+- View details action
+
+Sender can view the access code again from history.
+
+The access code must be:
+
+- Stored encrypted so the sender can retrieve it
+- Stored as a keyed hash for lookup
+- Never included in logs
+- Never shown to unauthenticated users
+
+Recommended transfer statuses:
+
+```text
+Uploading
+Processing
+Active
+Completed
+Expired
+Limit reached
+Revoked
+Deletion pending
+Deleted
+Deletion failed
+```
+
+---
+
+## Upload flow
+
+1. Sender signs in with Google.
+2. Sender selects a storage provider.
+3. Sender adds files through drag-and-drop or file selection.
+4. Frontend validates:
+   - Total size does not exceed 5 GB
+   - Files are readable
+   - File metadata is valid
+5. Sender optionally enables PIN protection.
+6. Sender selects receiver access:
+   - 1
+   - 2
+   - 3
+   - 4
+   - 5
+   - No limit
+7. DropCode creates an upload session.
+8. Browser uploads directly to the selected provider.
+9. Backend verifies provider metadata.
+10. Transfer becomes active.
+11. DropCode generates the access code.
+12. Sender sees the success page.
+
+The browser must never upload a complete 5 GB file through a normal Next.js or Fastify request body.
+
+---
+
+# 3. Storage provider behavior
+
+Both storage providers must implement the same application-level interface.
+
+```ts
+interface StorageProvider {
+  testConnection(): Promise<ConnectionStatus>;
+
+  createUploadSession(
+    input: CreateUploadSessionInput
+  ): Promise<UploadSession>;
+
+  getUploadPartUrl(
+    input: GetUploadPartUrlInput
+  ): Promise<PresignedPartUrl>;
+
+  completeUpload(
+    input: CompleteUploadInput
+  ): Promise<StoredObject>;
+
+  getObjectMetadata(
+    input: GetObjectMetadataInput
+  ): Promise<ObjectMetadata>;
+
+  createDownloadStream(
+    input: CreateDownloadStreamInput
+  ): Promise<ReadableStream>;
+
+  deleteObject(
+    input: DeleteObjectInput
+  ): Promise<void>;
+
+  abortUpload(
+    input: AbortUploadInput
+  ): Promise<void>;
+}
+```
+
+## Google Drive
+
+Use:
+
+- Google OAuth 2.0
+- `drive.file` scope
+- Resumable uploads
+- Encrypted refresh tokens
+- Token refresh handling
+- Revocation detection
+- Provider quota checks
+
+Files should be uploaded into a dedicated folder:
+
+```text
+DropCode Transfers/
+  └── Transfer ID/
+        ├── file-a
+        ├── file-b
+        └── file-c
+```
+
+DropCode must:
+
+- Create or reuse the dedicated DropCode folder
+- Create a transfer folder
+- Upload files to that folder
+- Retrieve provider metadata
+- Stream downloads securely through the backend
+- Permanently delete files after expiry, revocation, or receiver limit completion
+
+### Multiple Google Drive receivers
+
+Multiple receivers are supported through the DropCode backend.
+
+They do not receive Google Drive permissions or public links. Each receiver uses the DropCode access code, and the backend streams the file from the sender’s connected Drive account.
+
+If the Google refresh token is revoked or unavailable, downloads must fail safely and the sender must be asked to reconnect Drive.
+
+## Cloudflare R2
+
+Use:
+
+- AWS S3-compatible SDK
+- Private R2 bucket
+- Multipart uploads
+- 64 MiB initial chunks
+- Presigned upload-part URLs
+- Failed-part retry
+- Upload recovery
+- Multipart cleanup
+- Secure streaming downloads
+- Permanent object deletion
+
+R2 credentials remain server-side and are never exposed to the browser.
+
+R2 object keys should be generated internally, for example:
+
+```text
+users/{userId}/transfers/{transferId}/{fileId}
+```
+
+Do not use the original filename as the storage key.
+
+---
+
+# 4. Upload architecture
+
+## Upload process
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant API
+    participant Provider
+    participant Database
+
+    Browser->>API: Create transfer
+    API->>Database: Create transfer and upload sessions
+    API->>Provider: Create resumable/multipart session
+    Provider-->>API: Upload session details
+    API-->>Browser: Temporary upload URLs/session data
+
+    loop File chunks
+        Browser->>Provider: Upload chunk or part
+        Provider-->>Browser: Offset or ETag
+        Browser->>API: Persist upload progress
+    end
+
+    Browser->>API: Complete upload
+    API->>Provider: Complete provider upload
+    Provider-->>API: Object metadata
+    API->>Provider: Verify metadata
+    API->>Database: Mark file uploaded
+    API-->>Browser: Transfer ready
+```
+
+## Upload requirements
+
+- Track confirmed provider offsets or part ETags.
+- Retry failed chunks or parts.
+- Resume after browser refresh or network interruption.
+- Validate actual file size on the server.
+- Verify provider-reported object size.
+- Verify provider object ID and metadata.
+- Never trust the browser’s completion claim.
+- Abort abandoned multipart uploads.
+- Clean up abandoned Google resumable sessions where possible.
+
+---
+
+# 5. Sharing system
+
+## Access code
+
+Generate a cryptographically secure code with at least 80 bits of randomness.
+
+The access code must be:
+
+- Easy to type
+- Case-insensitive or clearly formatted
+- Rate-limited
+- Stored using a keyed hash
+- Stored encrypted separately if it must be shown to the sender later
+
+Example format:
+
+```text
+DC-7K4M-92QX
+```
+
+The sender can view the code in transfer history after authenticating.
+
+## PIN
+
+- Optional
+- Disabled by default
+- Hashed using Argon2id
+- Never stored in plaintext
+- Rate-limited after failed attempts
+- Validated before download access is granted
+
+## Receiver lookup flow
+
+1. Receiver enters access code.
+2. Backend finds the keyed hash.
+3. Backend validates:
+   - Transfer exists
+   - Transfer is active
+   - Transfer has not expired
+   - Receiver limit has not been reached
+4. If PIN is enabled, receiver enters the PIN.
+5. Backend creates a short-lived receiver session.
+6. Receiver sees the file list.
+7. Receiver downloads files through the streaming gateway.
+
+---
+
+# 6. Receiver session and download rules
+
+A receiver session has states:
+
+```text
+Created
+Authorized
+Downloading
+Completed
+Interrupted
+Expired
+Released
+```
+
+A receiver slot is reserved when the receiver begins downloading, but it is counted only after completion.
+
+Requirements:
+
+- Atomic receiver-slot reservation
+- Maximum five configured receiver slots
+- No-limit mode supported
+- Reservation timeout, such as 15 minutes
+- Interrupted streams release the reservation
+- Completed sessions count exactly once
+- Concurrent receiver requests cannot exceed the configured limit
+- Existing completed sessions cannot be duplicated by retrying requests
+- A signed resume token can reconnect an interrupted download
+
+For the Download all feature:
+
+- Stream files sequentially through the backend.
+- Do not construct the entire archive in memory.
+- Use a streaming archive implementation if a ZIP package is generated.
+- Count the receiver session only after the full requested transfer completes.
+- If archive generation is not stable enough for the first release, provide individual file downloads and keep the same receiver-session accounting model.
+
+---
+
+# 7. Persistent streaming gateway
+
+The download gateway must run on persistent compute.
+
+It must not depend on a serverless function with a short execution timeout.
+
+The gateway should:
+
+- Validate the receiver session
+- Validate the transfer state
+- Request provider streams
+- Stream bytes directly to the receiver
+- Support HTTP range requests where possible
+- Avoid buffering complete files
+- Track stream completion
+- Release reservations after interruption
+- Count completed receiver sessions only after successful completion
+- Send files as attachments
+- Sanitize download filenames
+
+The backend must never claim that the browser saved a file. It records only the successful completion of the server-side stream.
+
+---
+
+# 8. Automatic cleanup
+
+Create a persistent background cleanup worker.
+
+Cleanup begins when:
+
+- Transfer expires after 24 hours
+- Receiver limit is reached
+- Sender manually revokes the transfer
+- Upload is abandoned
+- Multipart upload is incomplete
+
+Cleanup process:
+
+1. Create a cleanup job.
+2. Lock the job for one worker.
+3. Delete provider objects.
+4. Confirm provider deletion.
+5. Retry failed deletion with exponential backoff.
+6. Write an audit event.
+7. Mark the object deleted only after provider confirmation.
+
+Cleanup states:
+
+```text
+Pending
+Processing
+Succeeded
+Retrying
+Failed
+Dead letter
+```
+
+The system must never mark a provider object as deleted before confirmation.
+
+---
+
+# 9. Database schema
+
+Required tables:
+
+## `users`
+
+- `id`
+- `google_subject_id`
+- `email`
+- `display_name`
+- `avatar_url`
+- `created_at`
+- `updated_at`
+
+## `storage_connections`
+
+- `id`
+- `user_id`
+- `provider`
+- `encrypted_refresh_token`
+- `encrypted_r2_credentials`, where applicable
+- `provider_account_id`
+- `provider_metadata`
+- `status`
+- `last_checked_at`
+- `created_at`
+- `updated_at`
+
+## `transfers`
+
+- `id`
+- `user_id`
+- `provider`
+- `encrypted_access_code`
+- `access_code_hash`
+- `pin_hash`
+- `pin_enabled`
+- `receiver_limit`
+- `completed_receiver_count`
+- `no_limit`
+- `total_size_bytes`
+- `file_count`
+- `expires_at`
+- `status`
+- `created_at`
+- `completed_at`
+- `revoked_at`
+
+## `transfer_files`
+
+- `id`
+- `transfer_id`
+- `original_filename`
+- `safe_filename`
+- `mime_type`
+- `size_bytes`
+- `checksum`
+- `provider_object_id`
+- `provider_object_key`
+- `status`
+- `created_at`
+
+## `upload_sessions`
+
+- `id`
+- `transfer_file_id`
+- `provider_upload_id`
+- `confirmed_bytes`
+- `chunk_size`
+- `part_metadata`
+- `status`
+- `last_activity_at`
+
+## `download_sessions`
+
+- `id`
+- `transfer_id`
+- `receiver_fingerprint`
+- `status`
+- `reserved_at`
+- `reservation_expires_at`
+- `started_at`
+- `completed_at`
+- `bytes_streamed`
+- `resume_token_hash`
+
+## `cleanup_jobs`
+
+- `id`
+- `transfer_id`
+- `transfer_file_id`
+- `job_type`
+- `status`
+- `attempt_count`
+- `next_attempt_at`
+- `last_error`
+- `completed_at`
+
+## `security_events`
+
+- `id`
+- `user_id`
+- `transfer_id`
+- `event_type`
+- `ip_hash`
+- `user_agent_hash`
+- `metadata`
+- `created_at`
+
+Additional recommended tables:
+
+- `oauth_states`
+- `rate_limit_events`
+- `idempotency_keys`
+
+All download reservations and receiver-limit checks must use atomic PostgreSQL transactions and row-level locking.
+
+---
+
+# 10. API structure
+
+## Authentication
+
+```text
+GET    /auth/google/start
+GET    /auth/google/callback
+POST   /auth/logout
+GET    /api/me
+```
+
+## Storage connections
+
+```text
+GET    /api/storage
+POST   /api/storage/google/connect
+DELETE /api/storage/google
+POST   /api/storage/r2/connect
+DELETE /api/storage/r2
+POST   /api/storage/:provider/test
+```
+
+## Transfers
+
+```text
+GET    /api/transfers
+POST   /api/transfers
+GET    /api/transfers/:transferId
+GET    /api/transfers/:transferId/code
+POST   /api/transfers/:transferId/revoke
+DELETE /api/transfers/:transferId
+```
+
+## Uploads
+
+```text
+POST   /api/transfers/:transferId/files
+POST   /api/files/:fileId/upload-session
+POST   /api/files/:fileId/complete
+POST   /api/files/:fileId/retry
+GET    /api/files/:fileId/status
+```
+
+## Receiver access
+
+```text
+POST   /api/receive/lookup
+POST   /api/receive/:transferId/pin
+POST   /api/receive/:transferId/session
+GET    /api/receive/:transferId/files
+```
+
+## Downloads
+
+```text
+POST   /api/download-sessions/:sessionId/reserve
+GET    /api/download-sessions/:sessionId/files/:fileId
+GET    /api/download-sessions/:sessionId/resume
+POST   /api/download-sessions/:sessionId/release
+```
+
+---
+
+# 11. Frontend requirements
+
+Use:
+
+- Next.js
+- TypeScript
+- Tailwind CSS
+- Existing Google Stitch design
+- Responsive layouts
+- Accessible controls
+- Toast notifications
+- Loading and retry states
+
+Required screens:
+
+1. Landing page
+2. Google authentication
+3. Sender dashboard
+4. Transfer history
+5. Storage settings
+6. Upload page
+7. Upload progress and retry
+8. Provider selection
+9. Share success page
+10. Receiver code entry
+11. Optional PIN entry
+12. Receiver file list
+13. Download progress
+14. Transfer status
+15. Expired transfer page
+16. Revoked transfer page
+17. Receiver-limit-reached page
+
+The UI must clearly show:
+
+- Selected storage provider
+- Total transfer size
+- 5 GB limit
+- Receiver limit
+- Completed receivers
+- Expiration time
+- PIN status
+- Transfer status
+
+---
+
+# 12. Security requirements
+
+- HTTPS in production
+- Secure HttpOnly session cookies
+- CSRF protection where applicable
+- Server-side authorization on every sender request
+- Rate limiting for:
+  - Access-code lookup
+  - PIN attempts
+  - Login callbacks
+  - Download session creation
+- Argon2id PIN hashing
+- Keyed SHA-256 access-code hashes
+- Encrypted Google refresh tokens
+- Encrypted R2 credentials
+- Private R2 bucket
+- No public Google Drive links
+- No provider credentials in the browser
+- No secrets in logs
+- File signature validation
+- Filename sanitization
+- Path traversal prevention
+- Download files as attachments
+- Never execute uploaded files
+- Security headers including CSP and HSTS
+- Audit events for sensitive operations
+
+V1 does not include malware scanning, based on the confirmed product decision.
+
+---
+
+# 13. Deployment architecture
+
+Do not run the entire application as serverless request handlers.
+
+Recommended structure:
+
+```text
+Next.js frontend
+        |
+        v
+Persistent Fastify API
+        |
+        +── PostgreSQL / Supabase
+        +── Google Drive API
+        +── Cloudflare R2
+        +── Optional Redis
+        |
+        v
+Persistent cleanup worker
+```
+
+The persistent Fastify service is required for:
+
+- Large download streaming
+- Long-running transfers
+- Range requests
+- Receiver reservation handling
+- Stable provider connections
+
+Redis is recommended for:
+
+- Distributed locks
+- Rate limiting
+- Short-lived session state
+- Cleanup queues
+
+PostgreSQL remains the source of truth for transfers, receiver counts, and download completion.
+
+---
+
+# 14. Implementation order
+
+## Phase 1 — Discovery and documentation
+
+1. Inspect the repository.
+2. Inspect the existing Stitch design.
+3. Confirm deployment environment.
+4. Document architecture.
+5. Define environment variables.
+6. Define API contracts.
+7. Define database migrations.
+8. Define the provider interface.
+
+## Phase 2 — Foundation
+
+9. Configure Next.js and Tailwind.
+10. Configure Fastify and TypeScript.
+11. Configure Supabase PostgreSQL.
+12. Implement Google authentication.
+13. Implement secure sessions.
+14. Implement user management.
+15. Implement audit logging.
+16. Implement rate limiting.
+
+## Phase 3 — Providers
+
+17. Implement Google Drive connection.
+18. Implement Drive folder creation.
+19. Implement Drive resumable uploads.
+20. Implement Drive downloads and deletion.
+21. Implement R2 server-side configuration.
+22. Implement R2 multipart uploads.
+23. Implement R2 downloads and deletion.
+24. Implement provider contract tests.
+
+## Phase 4 — Transfers
+
+25. Implement transfer creation.
+26. Implement file metadata and size validation.
+27. Implement upload progress persistence.
+28. Implement upload retry and recovery.
+29. Implement provider metadata verification.
+30. Implement access-code generation.
+31. Implement encrypted code retrieval.
+32. Implement PIN support.
+33. Implement 24-hour expiry.
+
+## Phase 5 — Receiver and downloads
+
+34. Implement code lookup.
+35. Implement PIN verification.
+36. Implement receiver sessions.
+37. Implement receiver-limit reservations.
+38. Implement persistent streaming gateway.
+39. Implement individual downloads.
+40. Implement Download all streaming.
+41. Implement interrupted-download recovery.
+42. Implement completed-session counting.
+
+## Phase 6 — Cleanup
+
+43. Implement revocation.
+44. Implement expiration cleanup.
+45. Implement receiver-limit cleanup.
+46. Implement retryable deletion jobs.
+47. Implement abandoned-upload cleanup.
+48. Implement cleanup audit logs.
+
+## Phase 7 — UI integration
+
+49. Connect Stitch landing page.
+50. Connect dashboard.
+51. Connect upload page.
+52. Connect upload progress.
+53. Connect success page.
+54. Connect receiver flow.
+55. Connect transfer history.
+56. Connect storage settings.
+57. Add all empty, loading, error, and success states.
+
+## Phase 8 — Verification
+
+58. Run unit tests.
+59. Run provider contract tests.
+60. Test Google Drive with a real configured account.
+61. Test R2 with the real DropCode bucket.
+62. Test large uploads.
+63. Test interrupted uploads.
+64. Test concurrent receivers.
+65. Test expiry and revocation.
+66. Test deletion retries.
+67. Test authorization and rate limits.
+68. Perform production deployment testing.
+
+---
+
+# 15. V1 acceptance criteria
+
+V1 is complete only when all of the following are true:
+
+- A sender can authenticate with Google.
+- A sender can connect Google Drive.
+- A sender can select Google Drive manually.
+- A sender can select DropCode-owned R2 manually.
+- Both providers support real uploads.
+- A transfer may contain any number of files.
+- Total transfer size cannot exceed 5 GB.
+- Uploads use resumable or multipart direct-provider uploads.
+- Large files are never buffered entirely in RAM.
+- Upload interruption and retry work.
+- Provider metadata is verified after upload.
+- Access codes have at least 80 bits of randomness.
+- Codes are hashable for lookup and encrypted for sender history.
+- PIN protection works when enabled.
+- Receivers do not need accounts.
+- Multiple receivers can use the same code.
+- Sender-configured receiver limits work atomically.
+- No-limit transfers work until expiry or revocation.
+- Receiver sessions are counted only after successful completion.
+- Expired transfers cannot be accessed.
+- Revoked transfers cannot be accessed.
+- Downloads stream through persistent backend infrastructure.
+- Google Drive and R2 files are never exposed through public links.
+- Cleanup permanently deletes provider files.
+- Failed cleanup jobs retry safely.
+- Transfer history displays code, expiry, provider, status, and receiver count.
+- Google Drive and R2 integration tests pass against real configured accounts.
+- Documentation is updated before release.
+
+This is the finalized DropCode V1 plan based on your decisions.
