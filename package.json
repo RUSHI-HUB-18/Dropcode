@@ -1,0 +1,20 @@
+{
+  "name": "dropcode",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:web": "pnpm --filter @dropcode/web dev",
+    "dev:api": "pnpm --filter @dropcode/api dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @dropcode/db db:generate",
+    "db:migrate": "pnpm --filter @dropcode/db db:migrate",
+    "db:push": "pnpm --filter @dropcode/db db:push"
+  }
+}

@@ -1,0 +1,14 @@
+name = "dropcode-r2-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "dropcode-transfers"
+
+[vars]
+# Set API_ORIGIN in production via wrangler vars
+API_ORIGIN = "http://localhost:4000"
+# Add secrets with:
+#   wrangler secret put DOWNLOAD_TOKEN_SECRET
+#   wrangler secret put WORKER_CALLBACK_SECRET
