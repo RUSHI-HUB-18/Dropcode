@@ -13,6 +13,7 @@ out/
 .env
 .env.*
 !.env.example
+.neon
 
 # Logs & OS
 *.log
@@ -21,3 +22,4 @@ Thumbs.db
 
 # Coverage
 coverage/
+.neon
